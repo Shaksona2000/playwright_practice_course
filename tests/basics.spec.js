@@ -1,5 +1,5 @@
 const {test, expect } = require('@playwright/test');
-const { use } = require('react');
+
  
 
 test('browser context test', async ({browser})=>
@@ -55,7 +55,7 @@ test('UI controls', async ({page})=>
 
 });
 
-test.only('Child window handling', async ({browser})=>
+test('Child window handling', async ({browser})=>
 {
 
 
@@ -65,15 +65,19 @@ test.only('Child window handling', async ({browser})=>
    await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
    const documenLink = page.locator("a[href*='documents-request']");
 
- const newPage = Promise.all([
+ const [newPage] = await Promise.all([
    context.waitForEvent('page'),
    documenLink.click()
    ]);
-   text = await (await newPage).locator(".red").textContent();
+   const  text = await newPage.locator(".red").textContent();
+   //console.log(text);
    const arrayText = text.split("@");
    const domain = arrayText[1].split(" ")[0];
    console.log(domain);
    await userName.fill(domain);
-   console.log(await userName.textContent());
+   console.log( await userName.inputValue());
+
+
 
 });
+
