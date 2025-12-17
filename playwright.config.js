@@ -52,6 +52,7 @@ const config= ({
     headless : false,
     screenshot : 'on',
     trace : 'on',
+    //trace : 'only-on-failure'
 
   }
   

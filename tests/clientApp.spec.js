@@ -1,11 +1,16 @@
 const {test, expect } = require('@playwright/test');
  
 
-test ('browser context test', async ({page})=>
+test ('Web Client App Login', async ({page})=>
 {
+   
+   
+   const email = "beridzeshalva200@gmail.com";
+   const productName = 'ZARA COAT 3';
+   const products = page.locator(".card-body");
    await page.goto ("https://rahulshettyacademy.com/client/");
    const userName= page.locator("#userEmail");
-   await userName.fill("beridzeshalva200@gmail.com");
+   await userName.fill(email);
 
    const password= page.locator("#userPassword");
    await password.fill("S@hakoko1");
@@ -13,13 +18,59 @@ test ('browser context test', async ({page})=>
    const loginBtn= page.locator("#login");
    await loginBtn.click();
 
-   await page.waitForLoadState('networkidle');
-   const titles= await page.locator(".card-body b").allTextContents();
-   console.log(titles);
+    await page.waitForLoadState('networkidle');
+    const titles= await page.locator(".card-body b").allTextContents();
+   // console.log(titles);
 
+   const count = await products.count();
+   for (let i =0; i< count; i++){
+     if(await products.nth(i).locator("b").textContent()=== productName)
+      {
+         await products.nth(i).locator("text= Add To Cart").click();
+         break;
+      }
 
-   
+   }
+   await page.locator("[routerlink*='cart']").click();
+   await page.locator("div li").first().waitFor();
+  const bool = await page.locator(`h3:has-text("${productName}")`).isVisible();
+  expect(bool).toBeTruthy();
 
+  await page.locator("text=Checkout").click();
+  await page.locator("[placeholder*='Country']").pressSequentially('geo',{delay:100});
+  const dropDown = page.locator(".ta-results");
+  await dropDown.waitFor();
+  const optionsCount = await dropDown.locator("button").count();
+  const options = dropDown.locator("button");
+  
+  for(let i=0; i <  optionsCount; i++){
+   const text = await options.nth(i).textContent();
+   if (text.trim() === "Georgia"){
+     await options.nth(i).click();
+      
+      break;
+   }
+  }
 
+  await expect(page.locator(".user__name [type='text']").first()).toHaveText(email);
+  await page.locator(".action__submit").click();
+  await expect(page.locator(".hero-primary")).toHaveText(" Thankyou for the order. ");
+  const orderId = await page.locator(".em-spacer-1 .ng-star-inserted").textContent();
 
+  console.log(orderId);
+  await page.locator("button[routerlink*='myorders']").click();
+     await page.locator("tbody").waitFor();
+
+   const rows = page.locator("tbody tr");
+   const rowCount = await rows.count();
+   for (let i=0; i< rowCount; i++){
+      const rowOrderid = await rows.nth(i).locator("th").textContent();
+      if (orderId.includes(rowOrderid)) {
+         await rows.nth(i).locator("button").first().click();
+         break;
+      }
+   }
+   const orderIdDetailsPage = await page.locator(".col-text").textContent();
+   console.log(orderIdDetailsPage);
+   expect(orderId.includes(orderIdDetailsPage)).toBeTruthy();
 });
