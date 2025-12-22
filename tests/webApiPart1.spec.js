@@ -1,17 +1,17 @@
 const {test, expect, request} = require('@playwright/test');
-const{APiUtils} = require('../utils/APiUtils');
+const APiUtils = require('./utils/APiUtils');
 const loginPayLoad = {userEmail:"beridzeshalva200@gmail.com",userPassword:"S@hakoko1"};
 const orderPayload = {orders:[{country:"Georgia",productOrderedId:"6262e95ae26b7e1a10e89bf0"}]};
 
  
-let response
+let response;
 test.beforeAll(async () => {
 
-   console.log(loginPayLoad)
+  
   // Setup code if needed
   const apiContext = await request.newContext();
-  const APiUtils = new APiUtils(apiContext, loginPayLoad);
-  response = await APiUtils.createOrder(orderPayload);
+  const apiUtils = new APiUtils(apiContext, loginPayLoad);
+  response = await apiUtils.createOrder(orderPayload);
 
 });
 
@@ -22,8 +22,7 @@ test.beforeEach(async () => {
 
 test ('Place the order', async ({page})=>
 {
-   const ApiUtils = new ApiUtils(apiContext,loginPayload);
-   const orderId = createOrder(orderPayload);
+   
    await page.addInitScript(value => {
       window.localStorage.setItem('token', value);
    }, response.token);
